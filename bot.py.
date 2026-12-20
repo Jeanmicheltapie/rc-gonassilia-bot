@@ -1,1 +1,49 @@
 
+import os
+import discord
+from datetime import timedelta, datetime
+from zoneinfo import ZoneInfo
+
+TOKEN = os.environ["DISCORD_TOKEN"]
+CHANNEL_ID = int(os.environ["CHANNEL_ID"])
+
+# Heure française
+now = datetime.now(ZoneInfo("Europe/Paris"))
+
+async def main():
+    client = discord.Client(intents=discord.Intents.default())
+
+    @client.event
+    async def on_ready():
+        try:
+            if now.hour == 20:
+                channel = await client.fetch_channel(CHANNEL_ID)
+
+                poll = discord.Poll(
+                    question="Qui joue ce soir ?",
+                    duration=timedelta(hours=24),
+                    multiple=False
+                )
+
+                poll.add_answer(text="Présent", emoji="⚽")
+                poll.add_answer(text="Absent", emoji="❌")
+                poll.add_answer(
+                    text="Je vais arriver plus tard",
+                    emoji="🕒"
+                )
+
+                await channel.send(poll=poll)
+                print("Sondage publié avec succès !")
+            else:
+                print("Ce n'est pas l'heure du sondage.")
+
+        finally:
+            await client.close()
+
+    await client.start(TOKEN)
+
+
+if __name__ == "__main__":
+    import asyncio
+    asyncio.run(main())
+
