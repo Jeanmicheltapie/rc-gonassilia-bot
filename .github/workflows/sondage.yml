@@ -1,0 +1,30 @@
+
+name: Sondage quotidien RC Gonassilia
+
+on:
+  schedule:
+    - cron: '30 18,19 * * *'
+
+  workflow_dispatch:
+
+jobs:
+  sondage:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer les dependances
+        run: pip install -r requirements.txt
+
+      - name: Lancer le sondage
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
+        run: python bot.py
