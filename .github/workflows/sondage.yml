@@ -3,7 +3,7 @@ name: Sondage quotidien RC Gonassilia
 
 on:
   schedule:
-    - cron: '30 18,19 * * *'
+    - cron: '0 23 * * *'
 
   workflow_dispatch:
 
@@ -28,3 +28,4 @@ jobs:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
         run: python bot.py
+
