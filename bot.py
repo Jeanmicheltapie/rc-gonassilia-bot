@@ -13,12 +13,6 @@ async def main():
     now = datetime.now(ZoneInfo("Europe/Paris"))
     event = os.getenv("GITHUB_EVENT_NAME", "")
 
-    # Le lancement manuel sert toujours de test.
-    # Le lancement automatique attend 20 h.
-    if event == "schedule" and now.hour != 20:
-        print("Pas encore l'heure du sondage.")
-        return
-
     client = discord.Client(intents=discord.Intents.none())
 
     @client.event
@@ -26,8 +20,10 @@ async def main():
         try:
             channel = await client.fetch_channel(CHANNEL_ID)
 
+            date_du_jour = now.strftime("%d/%m/%Y")
+
             poll = discord.Poll(
-                question="Qui joue ce soir ?",
+                question=f"Qui joue ce soir ? – {date_du_jour}",
                 duration=timedelta(hours=24),
                 multiple=False
             )
@@ -54,4 +50,5 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
 
