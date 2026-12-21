@@ -1,3 +1,4 @@
+
 import os
 import asyncio
 import discord
@@ -30,7 +31,6 @@ async def rappeler_non_votants(channel, guild, date_du_jour, client):
     question_attendue = f"Qui joue ce soir ? – {date_du_jour}"
     sondage = None
 
-    # Retrouver le sondage publié par Tapi aujourd'hui
     async for message in channel.history(limit=100):
         if (
             message.author.id == client.user.id
@@ -41,17 +41,18 @@ async def rappeler_non_votants(channel, guild, date_du_jour, client):
             break
 
     if sondage is None:
+        await channel.send(
+            "⚠️ Tapi n'a pas retrouvé le sondage du jour."
+        )
         print("Sondage du jour introuvable.")
         return
 
-    # Récupérer les personnes ayant voté dans au moins une réponse
     votants_ids = set()
 
     for reponse in sondage.poll.answers:
         async for votant in reponse.voters():
             votants_ids.add(votant.id)
 
-    # Comparer avec les membres du serveur
     non_votants = []
 
     async for membre in guild.fetch_members(limit=None):
@@ -66,7 +67,9 @@ async def rappeler_non_votants(channel, guild, date_du_jour, client):
         print("Tout le monde a voté.")
         return
 
-    mentions = "\n".join(membre.mention for membre in non_votants)
+    mentions = "\n".join(
+        membre.mention for membre in non_votants
+    )
 
     message = (
         "🚨 **AVIS DE LA DIRECTION – RC GONASSILIA** 🚨\n\n"
@@ -109,22 +112,24 @@ async def main():
             channel = await client.fetch_channel(CHANNEL_ID)
             guild = channel.guild
 
+            # Lancement manuel depuis GitHub : rappel uniquement
             if evenement == "workflow_dispatch":
-                await publier_sondage(channel, date_du_jour)
+                await rappeler_non_votants(
+                    channel, guild, date_du_jour, client
+                )
 
+            # Publication automatique à minuit
             elif maintenant.hour == 0:
                 await publier_sondage(channel, date_du_jour)
 
+            # Rappel automatique à 16 h
             elif maintenant.hour == 16:
                 await rappeler_non_votants(
                     channel, guild, date_du_jour, client
                 )
 
             else:
-                print(
-                    f"Exécution ignorée : il est {maintenant:%H:%M} "
-                    "à Paris."
-                )
+                print("Exécution ignorée.")
 
         except Exception as error:
             print("ERREUR :", repr(error))
