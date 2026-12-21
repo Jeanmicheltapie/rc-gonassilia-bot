@@ -35,7 +35,7 @@ async def rappeler_non_votants(channel, guild, date_du_jour, client):
         if (
             message.author.id == client.user.id
             and message.poll is not None
-            and message.poll.question.text == question_attendue
+            and message.poll.question == question_attendue
         ):
             sondage = message
             break
